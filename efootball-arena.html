@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eFootball Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --card: #151d2e;
+    --card2: #1a2338;
+    --yellow: #f5c518;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #7c3aed;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: #1e2d45;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== AUTH SCREENS ===== */
+  #auth-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #0d1225;
+    position: relative;
+    overflow: hidden;
+  }
+  #auth-screen::before {
+    content: '';
+    position: absolute;
+    width: 340px; height: 340px;
+    border-radius: 50%;
+    border: 60px solid rgba(180,20,20,0.18);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -52%) rotate(-20deg);
+    pointer-events: none;
+  }
+  #auth-screen::after {
+    content: '';
+    position: absolute;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    border: 40px solid rgba(180,20,20,0.10);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -52%) rotate(10deg);
+    pointer-events: none;
+  }
+  .auth-logo-wrap {
+    background: var(--yellow);
+    border-radius: 14px;
+    padding: 10px 28px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .auth-logo {
+    font-size: 28px;
+    font-weight: 900;
+    color: #111;
+    letter-spacing: 2px;
+  }
+  .auth-tagline { color: var(--muted); font-size: 13px; margin-bottom: 24px; position: relative; z-index: 1; }
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .auth-tabs { display: flex; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+  .auth-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+    font-family: 'Cairo', sans-serif;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .auth-tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+  .auth-form { display: none; flex-direction: column; gap: 14px; }
+  .auth-form.active { display: flex; }
+  .input-group { display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; color: var(--muted); }
+  .input-field {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  .input-field:focus { border-color: var(--yellow); }
+  .btn-auth {
+    background: linear-gradient(135deg, var(--yellow), #f97316);
+    color: #000;
+    font-weight: 900;
+    font-size: 15px;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    width: 100%;
+    margin-top: 6px;
+    transition: opacity 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-auth:hover { opacity: 0.88; }
+  .auth-divider { text-align: center; color: var(--muted); font-size: 12px; position: relative; padding: 4px 0; }
+  .auth-divider::before, .auth-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 38%;
+    height: 1px;
+    background: var(--border);
+  }
+  .auth-divider::before { right: 0; }
+  .auth-divider::after { left: 0; }
+  .btn-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #fff;
+    color: #111;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    width: 100%;
+    transition: box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .btn-google:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .google-icon { width: 22px; height: 22px; }
+  .security-box {
+    background: rgba(180,20,20,0.08);
+    border: 1px solid rgba(180,20,20,0.35);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .security-box .sec-title { color: var(--yellow); font-weight: 700; margin-bottom: 4px; }
+  .security-box span { color: var(--yellow); font-weight: 700; }
+  .auth-tab-btns { display: flex; gap: 10px; margin-bottom: 16px; }
+  .auth-tab-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'Cairo', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    background: var(--card2);
+    color: var(--muted);
+  }
+  .auth-tab-btn.active {
+    background: var(--yellow);
+    color: #000;
+    border-color: var(--yellow);
+  }
+  .forgot-link { font-size: 12px; color: var(--muted); cursor: pointer; text-align: right; margin-top: -6px; }
+  .forgot-link:hover { color: var(--yellow); }
+  .error-msg {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    color: var(--red);
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: none;
+  }
+  .success-msg {
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.3);
+    color: var(--green);
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: none;
+  }
+
+  /* ===== MAIN APP ===== */
+  #app-screen { display: none; }
+
+  header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+  .logo span { color: var(--yellow); }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+  .notif-btn {
+    position: relative;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 20px;
+  }
+  .notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--red);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(135deg, var(--yellow), #f97316);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 70px;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+    white-space: nowrap;
+    font-family: 'Cairo', sans-serif;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .tab.active { color: var(--yellow); border-bottom-color: var(--yellow); }
+  .tab-icon { font-size: 17px; display: block; margin-bottom: 2px; }
+
+  main { padding: 14px; max-width: 480px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp 0.35s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* CARDS */
+  .promo-card {
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .promo-card:hover { transform: translateY(-2px); }
+  .promo-card.green { background: linear-gradient(135deg, #16a34a, #22c55e); }
+  .promo-card.teal { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+  .promo-card.purple { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+  .promo-card.dark { background: var(--card2); border: 1px solid var(--border); }
+  .promo-card.dark-green { background: var(--card2); border: 1px solid #166534; }
+  .card-text h3 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+  .card-text p { font-size: 12px; opacity: 0.85; }
+  .card-icon { font-size: 32px; background: rgba(255,255,255,0.15); border-radius: 10px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .badge { background: var(--yellow); color: #000; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-top: 4px; display: inline-block; }
+
+  /* TOURNAMENTS */
+  .tourney-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .tourney-card:hover { border-color: var(--yellow); }
+  .tourney-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .tourney-name { font-size: 17px; font-weight: 700; }
+  .tourney-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .status-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+  .status-open { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid var(--green); }
+  .status-live { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid var(--red); }
+  .status-soon { background: rgba(245,197,24,0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+  .players-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { background: rgba(255,255,255,0.08); border-radius: 4px; height: 6px; margin-bottom: 12px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--yellow), #f97316); }
+  .tourney-footer { display: flex; justify-content: space-between; align-items: center; }
+  .btn-details { color: var(--muted); font-size: 13px; cursor: pointer; background: none; border: none; font-family: 'Cairo', sans-serif; }
+  .btn-cancel { color: var(--red); font-size: 12px; cursor: pointer; background: none; border: none; font-family: 'Cairo', sans-serif; }
+  .btn-join {
+    background: var(--yellow); color: #000; font-weight: 700; font-size: 13px;
+    padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer;
+    font-family: 'Cairo', sans-serif; transition: opacity 0.2s;
+  }
+  .btn-join:hover { opacity: 0.85; }
+  .registered-badge { background: rgba(34,197,94,0.15); color: var(--green); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(34,197,94,0.3); }
+  .filter-tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+  .filter-tab {
+    padding: 7px 14px; border-radius: 20px; font-size: 13px; font-family: 'Cairo', sans-serif;
+    cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .filter-tab.active { background: var(--yellow); color: #000; font-weight: 700; border-color: var(--yellow); }
+
+  /* MESSAGES */
+  .msg-search {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 14px; font-family: 'Cairo', sans-serif; font-size: 14px;
+    color: var(--text); width: 100%; margin-bottom: 14px; outline: none;
+  }
+  .msg-search:focus { border-color: var(--yellow); }
+  .conv-item {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 10px; display: flex; align-items: center;
+    gap: 12px; cursor: pointer; transition: border-color 0.2s;
+  }
+  .conv-item:hover { border-color: var(--yellow); }
+  .conv-item.unread { border-right: 3px solid var(--yellow); }
+  .conv-avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700;
+  }
+  .av-green { background: linear-gradient(135deg, #16a34a, #22c55e); }
+  .av-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+  .av-purple { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+  .av-red { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+  .conv-info { flex: 1; min-width: 0; }
+  .conv-name { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .conv-preview { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .conv-right { text-align: left; flex-shrink: 0; }
+  .conv-time { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .unread-badge { background: var(--yellow); color: #000; font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: auto; }
+
+  /* CHAT SCREEN */
+  #chat-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 200;
+    flex-direction: column;
+  }
+  #chat-screen.open { display: flex; }
+  .chat-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn { background: none; border: none; color: var(--yellow); font-size: 20px; cursor: pointer; padding: 0 6px; }
+  .chat-user-info { flex: 1; }
+  .chat-user-name { font-size: 15px; font-weight: 700; }
+  .chat-user-status { font-size: 11px; color: var(--green); }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .msg-bubble {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    position: relative;
+  }
+  .msg-bubble.received {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-bubble.sent {
+    background: linear-gradient(135deg, #1a3a5c, #1e4a7a);
+    border: 1px solid rgba(59,130,246,0.3);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+  }
+  .msg-time { font-size: 10px; color: var(--muted); margin-top: 4px; text-align: left; }
+  .chat-input-area {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    resize: none;
+    max-height: 100px;
+    overflow-y: auto;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--yellow); }
+  .send-btn {
+    background: var(--yellow);
+    color: #000;
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.2s;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .new-msg-btn {
+    background: var(--yellow); color: #000; font-weight: 700; font-size: 14px;
+    padding: 12px; border-radius: 12px; border: none; cursor: pointer;
+    font-family: 'Cairo', sans-serif; width: 100%; margin-bottom: 14px;
+    transition: opacity 0.2s;
+  }
+  .new-msg-btn:hover { opacity: 0.85; }
+
+  /* STATS */
+  .stats-profile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 14px; text-align: center; }
+  .avatar { width: 66px; height: 66px; background: linear-gradient(135deg, var(--yellow), #f97316); border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .player-name { font-size: 17px; font-weight: 700; }
+  .player-id { color: var(--muted); font-size: 12px; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 900; margin-bottom: 4px; }
+  .stat-val.yellow { color: var(--yellow); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.red { color: var(--red); }
+  .stat-val.blue { color: var(--blue); }
+  .stat-label { font-size: 12px; color: var(--muted); }
+  .circle-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .circle-chart { position: relative; width: 66px; height: 66px; flex-shrink: 0; }
+  .circle-chart svg { transform: rotate(-90deg); }
+  .circle-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--green); }
+  .goals-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .goal-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .goal-val { font-size: 20px; font-weight: 900; }
+  .goal-val.green { color: var(--green); }
+  .goal-val.red { color: var(--red); }
+  .goal-val.yellow { color: var(--yellow); }
+  .goal-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .trust-card { background: var(--card); border: 1px solid #166834; border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .trust-pct { font-size: 22px; font-weight: 900; color: var(--green); }
+  .trust-label { font-size: 13px; font-weight: 600; }
+  .trust-sub { font-size: 11px; color: var(--muted); }
+  .rates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rate-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .rate-val { font-size: 22px; font-weight: 900; color: var(--yellow); }
+  .rate-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* FRIENDLY */
+  .friendly-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 12px; text-align: center; }
+  .btn-primary { background: linear-gradient(135deg, var(--yellow), #f97316); color: #000; font-weight: 700; font-size: 15px; padding: 12px 32px; border-radius: 10px; border: none; cursor: pointer; font-family: 'Cairo', sans-serif; width: 100%; transition: opacity 0.2s; }
+  .btn-primary:hover { opacity: 0.85; }
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--yellow); }
+
+  /* LOGOUT */
+  .logout-btn { background: none; border: 1px solid var(--red); color: var(--red); font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 700; padding: 12px; border-radius: 10px; cursor: pointer; width: 100%; margin-top: 14px; transition: background 0.2s; }
+  .logout-btn:hover { background: rgba(239,68,68,0.1); }
+
+  .dot { width: 7px; height: 7px; background: var(--yellow); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .search-bar { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-family: 'Cairo', sans-serif; font-size: 14px; color: var(--text); width: 100%; margin-bottom: 14px; outline: none; }
+  .search-bar:focus { border-color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen">
+  <div class="auth-logo-wrap" style="position:relative;z-index:1;">
+    <div class="auth-logo">eFootball Arena</div>
+  </div>
+  <div class="auth-tagline">🌍 منصة eFootball العالمية</div>
+
+  <div class="auth-box" style="position:relative;z-index:1;">
+
+    <!-- GOOGLE BTN -->
+    <button class="btn-google" onclick="doGoogleLogin()">
+      <svg class="google-icon" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        <path fill="none" d="M0 0h48v48H0z"/>
+      </svg>
+      المتابعة مع Google
+    </button>
+
+    <!-- SECURITY NOTE -->
+    <div class="security-box" style="margin-top:14px;">
+      <div class="sec-title">🔒 أمانك يهمنا — لا خوف على حسابك</div>
+      eFootball Arena منصة مرافقة فقط — <span>لا نطلب كلمة مرور لعبتك</span> ولا نتصل بحساب eFootball بأي شكل.<br>
+      إذا تفضّل الأمان الأكثر، استخدم <span>Google</span> أو بريد إلكتروني ثانوي — بياناتك محمية تماماً.
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="auth-divider" style="margin:18px 0;">أو بالإيميل</div>
+
+    <!-- TAB BUTTONS -->
+    <div class="auth-tab-btns">
+      <button class="auth-tab-btn active" onclick="switchAuthTab('login', this)">تسجيل الدخول</button>
+      <button class="auth-tab-btn" onclick="switchAuthTab('register', this)">إنشاء حساب</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="login-form">
+      <div class="error-msg" id="login-error"></div>
+      <div class="input-group">
+        <label class="input-label">البريد الإلكتروني</label>
+        <div style="position:relative;">
+          <input class="input-field" type="email" id="login-email" placeholder="example@email.com" dir="ltr" style="padding-left:40px;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;">✉️</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">كلمة المرور</label>
+        <div style="position:relative;">
+          <input class="input-field" type="password" id="login-pass" placeholder="كلمة مرور قوية" dir="ltr" style="padding-left:40px;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;cursor:pointer;" onclick="togglePass('login-pass')">👁️</span>
+        </div>
+      </div>
+      <div class="forgot-link">نسيت كلمة السر؟</div>
+      <button class="btn-auth" onclick="doLogin()">دخول</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="register-form">
+      <div class="error-msg" id="reg-error"></div>
+      <div class="success-msg" id="reg-success"></div>
+      <div class="input-group">
+        <label class="input-label">اسم اللاعب</label>
+        <input class="input-field" type="text" id="reg-name" placeholder="Ahmed_Player">
+      </div>
+      <div class="input-group">
+        <label class="input-label">البريد الإلكتروني</label>
+        <div style="position:relative;">
+          <input class="input-field" type="email" id="reg-email" placeholder="example@email.com" dir="ltr" style="padding-left:40px;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;">✉️</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">كلمة المرور</label>
+        <div style="position:relative;">
+          <input class="input-field" type="password" id="reg-pass" placeholder="كلمة مرور قوية" dir="ltr" style="padding-left:40px;">
+          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;cursor:pointer;" onclick="togglePass('reg-pass')">👁️</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">تأكيد كلمة المرور</label>
+        <input class="input-field" type="password" id="reg-pass2" placeholder="••••••••" dir="ltr">
+      </div>
+      <button class="btn-auth" onclick="doRegister()">إنشاء حساب ✅</button>
+    </div>
+
+  </div>
+
+  <!-- WHATSAPP GROUP BUTTON -->
+  <a href="https://chat.whatsapp.com/CQUZiyIxktoFkfxOparUk6?mode=gi_t" target="_blank"
+     style="display:flex;align-items:center;justify-content:center;gap:10px;
+            background:linear-gradient(135deg,#128c7e,#25d366);
+            color:#fff;font-weight:700;font-size:14px;
+            padding:13px 24px;border-radius:12px;
+            text-decoration:none;width:100%;max-width:400px;
+            margin-top:16px;position:relative;z-index:1;
+            box-shadow:0 4px 20px rgba(37,211,102,0.3);
+            transition:opacity 0.2s;">
+    <svg width="22" height="22" viewBox="0 0 32 32" fill="white">
+      <path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.472 2.027 7.776L0 32l8.463-2.004A15.94 15.94 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm8.406 22.594c-.35.984-2.04 1.88-2.812 2-.735.113-1.656.16-5.328-1.14-4.469-1.578-7.344-6.11-7.563-6.39-.219-.282-1.781-2.375-1.781-4.532 0-2.156 1.125-3.218 1.531-3.656.406-.437.89-.547 1.188-.547h.843c.297 0 .594.004.844.625.297.734 1.015 2.578 1.094 2.766.078.187.125.406.016.656-.11.25-.172.406-.344.61-.172.203-.36.453-.516.609-.172.172-.344.359-.148.703.197.344.875 1.453 1.875 2.344 1.297 1.156 2.39 1.516 2.734 1.688.344.172.547.14.75-.094.203-.234.875-1.016 1.11-1.359.234-.344.468-.297.797-.172.328.125 2.078 1.016 2.422 1.188.344.172.578.266.656.406.078.14.078.844-.28 1.828z"/>
+    </svg>
+    انضم لمجموعة واتساب الرسمية 🏆
+  </a>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app-screen">
+  <header>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="dot"></span>
+      <span id="header-notif" style="font-size:13px;color:var(--muted);">3</span>
+    </div>
+    <div class="logo">e<span>Football</span> Arena</div>
+    <div class="header-right">
+      <button class="notif-btn" onclick="showTab('messages')">
+        💬
+        <div class="notif-badge" id="msg-notif-badge">2</div>
+      </button>
+      <div class="user-avatar" id="user-avatar-btn">A</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('home')"><span class="tab-icon">⊞</span>الرئيسية</button>
+    <button class="tab" onclick="showTab('tournaments')"><span class="tab-icon">🏆</span>البطولات</button>
+    <button class="tab" onclick="showTab('friendly')"><span class="tab-icon">⚽</span>ودية</button>
+    <button class="tab" onclick="showTab('messages')"><span class="tab-icon">💬</span>رسائل</button>
+    <button class="tab" onclick="showTab('stats')"><span class="tab-icon">📊</span>إحصائيات</button>
+  </div>
+
+  <main>
+
+    <!-- HOME -->
+    <div class="section active" id="sec-home">
+      <div class="promo-card green" onclick="showTab('tournaments')">
+        <div class="card-text">
+          <h3>جاهز للمنافسة في بطولة؟</h3>
+          <p>ادخل وسجّل في البطولة الرسمية 🥇</p>
+        </div>
+        <div class="card-icon">🏆</div>
+      </div>
+      <div class="promo-card teal" onclick="showTab('friendly')">
+        <div class="card-text">
+          <h3>تبحث على خصم؟</h3>
+          <p>ادخل الساحة وابحث عن مباراة ودية ⚡</p>
+        </div>
+        <div class="card-icon">⚽</div>
+      </div>
+      <div class="promo-card purple" onclick="showTab('messages')">
+        <div class="card-text">
+          <h3>رسائل اللاعبين</h3>
+          <p>تواصل مع اللاعبين مباشرة ✉️</p>
+        </div>
+        <div class="card-icon">💬</div>
+      </div>
+      <div class="promo-card dark">
+        <div class="card-text">
+          <h3>التطبيق قادم على Google Play</h3>
+          <p>ننتظر نزول التطبيق الرسمي قريباً 🚀</p>
+          <span class="badge">قريباً</span>
+        </div>
+        <div class="card-icon">📱</div>
+      </div>
+      <div class="promo-card dark-green" onclick="window.open('https://chat.whatsapp.com/CQUZiyIxktoFkfxOparUk6?mode=gi_t','_blank')">
+        <div class="card-text">
+          <h3>مجموعة واتساب الرسمية</h3>
+          <p>🏆 تواصل مع اللاعبين وتابع البطولات</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn-join" onclick="event.stopPropagation();window.open('https://chat.whatsapp.com/CQUZiyIxktoFkfxOparUk6?mode=gi_t','_blank')">انضم</button>
+          <div class="card-icon" style="background:rgba(34,197,94,0.15);">💬</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOURNAMENTS -->
+    <div class="section" id="sec-tournaments">
+      <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterTabs(this)">موبايل 📱</div>
+        <div class="filter-tab" onclick="filterTabs(this)">كونسول 🎮</div>
+        <div class="filter-tab" onclick="filterTabs(this)">مخصصة 🔒</div>
+      </div>
+      <div class="tourney-card">
+        <div class="tourney-header">
+          <div><div class="tourney-name">بطولة M20</div><div class="tourney-meta">📱 موسم 1</div></div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+            <div class="status-badge status-open">التسجيل مفتوح</div>
+            <div class="registered-badge">✓ مسجل</div>
+          </div>
+        </div>
+        <div class="players-row"><span>👥 11 / 16 لاعب</span><span>69%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:69%"></div></div>
+        <div class="tourney-footer"><button class="btn-details">› التفاصيل</button><button class="btn-cancel">إلغاء التسجيل</button></div>
+      </div>
+      <div class="tourney-card">
+        <div class="tourney-header">
+          <div><div class="tourney-name">بطولة M19</div><div class="tourney-meta">📱 موسم 1</div></div>
+          <div class="status-badge status-live">جارية ⏱</div>
+        </div>
+        <div class="players-row"><span>👥 16 / 16 لاعب</span><span>100%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="tourney-footer"><button class="btn-details">› التفاصيل</button><span style="color:var(--muted);font-size:12px;">⏰ البطولة جارية</span></div>
+      </div>
+      <div class="tourney-card">
+        <div class="tourney-header">
+          <div><div class="tourney-name">بطولة M21</div><div class="tourney-meta">📱 موسم 1</div></div>
+          <div class="status-badge status-soon">قريباً</div>
+        </div>
+        <div class="players-row"><span>👥 3 / 16 لاعب</span><span>19%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:19%"></div></div>
+        <div class="tourney-footer"><button class="btn-details">› التفاصيل</button><button class="btn-join">سجّل</button></div>
+      </div>
+    </div>
+
+    <!-- FRIENDLY -->
+    <div class="section" id="sec-friendly">
+      <div class="friendly-card">
+        <div style="font-size:46px;margin-bottom:10px;">⚽</div>
+        <div style="font-size:17px;font-weight:700;margin-bottom:6px;">مباراة ودية الآن؟</div>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">ابحث عن خصم وابدأ الفورية</div>
+        <button class="btn-primary">🔍 ابحث عن خصم</button>
+      </div>
+      <input class="search-bar" type="text" placeholder="🔎 ابحث عن لاعب...">
+      <div class="section-title">لاعبون متاحون الآن</div>
+      <div class="tourney-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;">Ahmed_TN ⚡</div><div style="font-size:12px;color:var(--muted);">موبايل • فوز 72%</div></div>
+        <button class="btn-join" onclick="openChat('Ahmed_TN','🟢')">تحدّى</button>
+      </div>
+      <div class="tourney-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;">Gamer_Slim 🔥</div><div style="font-size:12px;color:var(--muted);">موبايل • فوز 58%</div></div>
+        <button class="btn-join" onclick="openChat('Gamer_Slim','🟢')">تحدّى</button>
+      </div>
+      <div class="tourney-card" style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:700;">FootballKing_22 🏆</div><div style="font-size:12px;color:var(--muted);">موبايل • فوز 81%</div></div>
+        <button class="btn-join" onclick="openChat('FootballKing_22','🟡')">تحدّى</button>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="section" id="sec-messages">
+      <button class="new-msg-btn" onclick="openNewChat()">✏️ رسالة جديدة</button>
+      <input class="msg-search" type="text" placeholder="🔎 ابحث في الرسائل...">
+      <div id="conversations-list">
+        <div class="conv-item unread" onclick="openChat('Ahmed_TN','🟢')">
+          <div class="conv-avatar av-green">A</div>
+          <div class="conv-info">
+            <div class="conv-name">Ahmed_TN ⚡</div>
+            <div class="conv-preview">جاهز للمباراة؟ ردّ علي متى ما عندك وقت</div>
+          </div>
+          <div class="conv-right">
+            <div class="conv-time">09:32</div>
+            <div class="unread-badge">2</div>
+          </div>
+        </div>
+        <div class="conv-item unread" onclick="openChat('Gamer_Slim','🟢')">
+          <div class="conv-avatar av-blue">G</div>
+          <div class="conv-info">
+            <div class="conv-name">Gamer_Slim 🔥</div>
+            <div class="conv-preview">ممتاز! نتقابلو الساعة 8</div>
+          </div>
+          <div class="conv-right">
+            <div class="conv-time">أمس</div>
+            <div class="unread-badge">1</div>
+          </div>
+        </div>
+        <div class="conv-item" onclick="openChat('FootballKing_22','🟡')">
+          <div class="conv-avatar av-purple">F</div>
+          <div class="conv-info">
+            <div class="conv-name">FootballKing_22 🏆</div>
+            <div class="conv-preview">بطولة M20 تبدأ الأسبوع القادم</div>
+          </div>
+          <div class="conv-right">
+            <div class="conv-time">الإثنين</div>
+          </div>
+        </div>
+        <div class="conv-item" onclick="openChat('Coach_Ali','🔴')">
+          <div class="conv-avatar av-red">C</div>
+          <div class="conv-info">
+            <div class="conv-name">Coach_Ali</div>
+            <div class="conv-preview">تهانينا على الفوز في المباراة!</div>
+          </div>
+          <div class="conv-right">
+            <div class="conv-time">الأحد</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="section" id="sec-stats">
+      <div class="stats-profile">
+        <div class="avatar" id="stats-avatar">🎮</div>
+        <div class="player-name" id="stats-name">اسم اللاعب</div>
+        <div class="player-id" id="stats-id">ID: #0000 • موبايل</div>
+      </div>
+      <div class="circle-wrap">
+        <div class="circle-chart">
+          <svg width="66" height="66" viewBox="0 0 66 66">
+            <circle cx="33" cy="33" r="26" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"/>
+            <circle cx="33" cy="33" r="26" fill="none" stroke="#22c55e" stroke-width="7"
+              stroke-dasharray="163.4" stroke-dashoffset="54" stroke-linecap="round"/>
+          </svg>
+          <div class="circle-pct">67%</div>
+        </div>
+        <div><div style="font-weight:700;font-size:14px;">نسبة الفوز</div><div style="font-size:12px;color:var(--muted);">9 مباريات مُلعبة</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-val green">6</div><div class="stat-label">فوز</div></div>
+        <div class="stat-card"><div class="stat-val red">3</div><div class="stat-label">خسارة</div></div>
+        <div class="stat-card"><div class="stat-val yellow">0</div><div class="stat-label">تعادل</div></div>
+        <div class="stat-card"><div class="stat-val blue">9</div><div class="stat-label">مباريات</div></div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-pct">100%</div>
+        <div><div class="trust-label">لاعب موثوق ✅</div><div class="trust-sub">يلتزم بمواعيد مبارياته</div></div>
+      </div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">⚽ إحصائيات الأهداف</div>
+      <div class="goals-grid">
+        <div class="goal-card"><div class="goal-val green">28</div><div class="goal-label">أهداف مُسجّلة</div></div>
+        <div class="goal-card"><div class="goal-val yellow">16+</div><div class="goal-label">فارق الأهداف</div></div>
+        <div class="goal-card"><div class="goal-val red">12</div><div class="goal-label">أهداف مُستقبَلة</div></div>
+      </div>
+      <div class="rates-grid" style="margin-top:10px;">
+        <div class="rate-card"><div class="rate-val">3.1</div><div class="rate-label">معدل التسجيل / مباراة</div></div>
+        <div class="rate-card"><div class="rate-val">1.3</div><div class="rate-label">معدل الاستقبال / مباراة</div></div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 تسجيل الخروج</button>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== CHAT SCREEN ===== -->
+<div id="chat-screen">
+  <div class="chat-header">
+    <button class="back-btn" onclick="closeChat()">→</button>
+    <div class="conv-avatar av-green" id="chat-avatar" style="width:38px;height:38px;font-size:16px;">A</div>
+    <div class="chat-user-info">
+      <div class="chat-user-name" id="chat-name">Ahmed_TN</div>
+      <div class="chat-user-status" id="chat-status">🟢 متصل الآن</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-area">
+    <button class="send-btn" onclick="sendMsg()">↑</button>
+    <textarea class="chat-input" id="chat-input" placeholder="اكتب رسالتك..." rows="1"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"></textarea>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let users = JSON.parse(localStorage.getItem('efa_users') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('efa_current') || 'null');
+let currentChat = null;
+let messages = JSON.parse(localStorage.getItem('efa_messages') || '{}');
+
+// ===== AUTH =====
+function switchAuthTab(tab, btn) {
+  document.querySelectorAll('.auth-tab-btn').forEach(t => t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+  document.getElementById(tab === 'login' ? 'login-form' : 'register-form').classList.add('active');
+}
+
+function togglePass(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function doGoogleLogin() {
+  // Simulate Google login - in production connect real Google OAuth
+  const name = prompt('أدخل اسم حسابك على Google (للتجربة):');
+  if(!name || !name.trim()) return;
+  currentUser = { id: Date.now(), name: name.trim(), email: name.trim().toLowerCase().replace(/\s/g,'') + '@gmail.com', avatar: name.trim()[0].toUpperCase() };
+  localStorage.setItem('efa_current', JSON.stringify(currentUser));
+  loginSuccess();
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3500);
+}
+function showSuccess(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const pass2 = document.getElementById('reg-pass2').value;
+  if(!name || !email || !pass) return showError('reg-error','⚠️ كمّل جميع الحقول');
+  if(pass !== pass2) return showError('reg-error','⚠️ كلمة المرور غير متطابقة');
+  if(pass.length < 6) return showError('reg-error','⚠️ كلمة المرور قصيرة جداً (6 حروف على الأقل)');
+  if(users.find(u => u.email === email)) return showError('reg-error','⚠️ هذا الإيميل مسجّل بالفعل');
+  const user = { id: Date.now(), name, email, pass, avatar: name[0].toUpperCase() };
+  users.push(user);
+  localStorage.setItem('efa_users', JSON.stringify(users));
+  showSuccess('reg-success', '✅ تم إنشاء الحساب! سجّل دخولك الآن');
+  setTimeout(() => switchAuthTab('login'), 1500);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  // demo account
+  if(email === 'demo@efa.com' && pass === '123456') {
+    currentUser = { id: 1, name: 'Demo Player', email, avatar: 'D' };
+    loginSuccess();
+    return;
+  }
+  const user = users.find(u => u.email === email && u.pass === pass);
+  if(!user) return showError('login-error','⚠️ الإيميل أو كلمة المرور غلط');
+  currentUser = user;
+  loginSuccess();
+}
+
+function loginSuccess() {
+  localStorage.setItem('efa_current', JSON.stringify(currentUser));
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  document.getElementById('user-avatar-btn').textContent = currentUser.avatar;
+  document.getElementById('stats-avatar').textContent = currentUser.avatar;
+  document.getElementById('stats-name').textContent = currentUser.name;
+  document.getElementById('stats-id').textContent = `ID: #${currentUser.id} • موبايل`;
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('efa_current');
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ===== NAVIGATION =====
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  const tabs = ['home','tournaments','friendly','messages','stats'];
+  const idx = tabs.indexOf(name);
+  if(idx >= 0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(name === 'messages') {
+    document.getElementById('msg-notif-badge').style.display = 'none';
+  }
+}
+
+function filterTabs(el) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ===== CHAT =====
+const defaultChats = {
+  'Ahmed_TN': [
+    { from: 'them', text: 'السلام عليكم! جاهز للمباراة؟', time: '09:28' },
+    { from: 'them', text: 'ردّ علي متى ما عندك وقت 🎮', time: '09:32' }
+  ],
+  'Gamer_Slim': [
+    { from: 'me', text: 'وقتاش نلعبو؟', time: '20:10' },
+    { from: 'them', text: 'ممتاز! نتقابلو الساعة 8', time: '20:15' }
+  ],
+  'FootballKing_22': [
+    { from: 'them', text: 'بطولة M20 تبدأ الأسبوع القادم 🏆', time: 'الإثنين' }
+  ],
+  'Coach_Ali': [
+    { from: 'them', text: 'تهانينا على الفوز في المباراة! 🎉', time: 'الأحد' }
+  ]
+};
+
+function openChat(name, statusDot) {
+  currentChat = name;
+  document.getElementById('chat-name').textContent = name;
+  document.getElementById('chat-status').textContent = statusDot + (statusDot === '🟢' ? ' متصل الآن' : statusDot === '🟡' ? ' آخر ظهور: منذ ساعة' : ' غير متصل');
+  document.getElementById('chat-avatar').textContent = name[0].toUpperCase();
+  if(!messages[name]) messages[name] = defaultChats[name] || [];
+  renderMessages();
+  document.getElementById('chat-screen').classList.add('open');
+  setTimeout(() => { const m = document.getElementById('chat-messages'); m.scrollTop = m.scrollHeight; }, 100);
+}
+
+function closeChat() {
+  document.getElementById('chat-screen').classList.remove('open');
+  currentChat = null;
+}
+
+function renderMessages() {
+  const container = document.getElementById('chat-messages');
+  const msgs = messages[currentChat] || [];
+  container.innerHTML = msgs.map(m => `
+    <div class="msg-bubble ${m.from === 'me' ? 'sent' : 'received'}">
+      ${m.text}
+      <div class="msg-time">${m.time}</div>
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text || !currentChat) return;
+  const now = new Date();
+  const time = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+  if(!messages[currentChat]) messages[currentChat] = [];
+  messages[currentChat].push({ from: 'me', text, time });
+  localStorage.setItem('efa_messages', JSON.stringify(messages));
+  input.value = '';
+  renderMessages();
+  // simulate reply
+  setTimeout(() => {
+    const replies = ['👍 واش!', 'إنشاء الله نلعبو 🎮', 'حسناً، اتفقنا!', 'مزيان 👏', '⚽ جاهز!'];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    messages[currentChat].push({ from: 'them', text: reply, time: time });
+    localStorage.setItem('efa_messages', JSON.stringify(messages));
+    renderMessages();
+  }, 1200);
+}
+
+function openNewChat() {
+  const name = prompt('اكتب اسم اللاعب:');
+  if(name && name.trim()) openChat(name.trim(), '🔴');
+}
+
+// ===== INIT =====
+if(currentUser) {
+  loginSuccess();
+} else {
+  // add demo hint
+  const hint = document.createElement('div');
+  hint.style = 'text-align:center;margin-top:14px;font-size:12px;color:var(--muted);';
+  hint.innerHTML = '🔑 حساب تجريبي: <span style="color:var(--yellow)">demo@efa.com</span> / <span style="color:var(--yellow)">123456</span>';
+  document.querySelector('.auth-box').appendChild(hint);
+}
+</script>
+</body>
+</html>
